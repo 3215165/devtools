@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSON 格式化 - DevBox</title>
+<meta name="description" content="在线JSON格式化、压缩、验证工具。纯浏览器端运行，数据安全。">
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--border:#30363d;--text:#e6edf3;--text2:#8b949e;--accent:#58a6ff;--accent2:#3fb950;--danger:#f85149;--radius:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',monospace;min-height:100vh;display:flex;flex-direction:column}
+header{border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;gap:16px}
+header a{color:var(--accent);text-decoration:none;font-size:0.9rem}
+header a:hover{text-decoration:underline}
+header h1{font-size:1.1rem;font-weight:600}
+.toolbar{display:flex;gap:8px;padding:12px 20px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.toolbar button{padding:8px 16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg2);color:var(--text);cursor:pointer;font-size:0.85rem;transition:all .15s;white-space:nowrap}
+.toolbar button:hover{background:#1f2937;border-color:var(--accent)}
+.toolbar button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.toolbar button.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.toolbar .gap{margin-left:auto}
+.main{display:flex;flex:1;overflow:hidden}
+@media(max-width:768px){.main{flex-direction:column}}
+.panel{flex:1;display:flex;flex-direction:column;min-height:300px}
+.panel+.panel{border-left:1px solid var(--border)}
+@media(max-width:768px){.panel+.panel{border-left:none;border-top:1px solid var(--border)}}
+.panel-header{padding:8px 16px;font-size:0.8rem;color:var(--text2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;background:var(--bg2)}
+.panel-header .dot{width:8px;height:8px;border-radius:50%}
+.panel-header .dot.ok{background:var(--accent2)}
+.panel-header .dot.err{background:var(--danger)}
+textarea{flex:1;background:transparent;border:none;color:var(--text);padding:16px;font-family:'Cascadia Code','Fira Code','JetBrains Mono',monospace;font-size:0.85rem;resize:none;outline:none;line-height:1.6;tab-size:2;white-space:pre}
+.status-bar{padding:6px 16px;font-size:0.75rem;color:var(--text2);border-top:1px solid var(--border);display:flex;align-items:center;gap:12px;background:var(--bg2)}
+</style>
+</head>
+<body>
+<header>
+  <a href="../index.html">← DevBox</a>
+  <h1>JSON 格式化 / 验证</h1>
+</header>
+<div class="toolbar">
+  <button onclick="formatJSON()" class="primary">格式化</button>
+  <button onclick="minifyJSON()">压缩</button>
+  <button onclick="validateJSON()">验证</button>
+  <button onclick="copyOutput()">复制结果</button>
+  <button onclick="swapPanels()" class="gap">⇄ 交换</button>
+  <button onclick="clearAll()" class="danger">清空</button>
+</div>
+<div class="main">
+  <div class="panel">
+    <div class="panel-header">输入</div>
+    <textarea id="input" placeholder='粘贴JSON到这里，例如：{"name":"张三","age":25}'></textarea>
+  </div>
+  <div class="panel">
+    <div class="panel-header"><span class="dot ok" id="statusDot"></span> <span id="statusText">输出</span></div>
+    <textarea id="output" placeholder="格式化结果..." readonly></textarea>
+  </div>
+</div>
+<div class="status-bar">
+  <span id="charCount">0 字符</span>
+  <span id="lineCount">0 行</span>
+  <span id="errorMsg" style="color:var(--danger)"></span>
+</div>
+<script>
+const input=document.getElementById('input');
+const output=document.getElementById('output');
+const statusDot=document.getElementById('statusDot');
+const statusText=document.getElementById('statusText');
+const errorMsg=document.getElementById('errorMsg');
+const charCount=document.getElementById('charCount');
+const lineCount=document.getElementById('lineCount');
+
+input.addEventListener('input',updateStats);
+
+function updateStats(){
+  const v=input.value;
+  charCount.textContent=v.length+' 字符';
+  lineCount.textContent=(v.match(/\n/g)||[]).length+1+' 行';
+}
+
+function formatJSON(){
+  try{
+    const obj=JSON.parse(input.value);
+    output.value=JSON.stringify(obj,null,input.value.includes('\t')?'\t':2);
+    setStatus(true,'格式化成功');
+  }catch(e){setStatus(false,e.message)}
+}
+
+function minifyJSON(){
+  try{
+    output.value=JSON.stringify(JSON.parse(input.value));
+    setStatus(true,'压缩成功');
+  }catch(e){setStatus(false,e.message)}
+}
+
+function validateJSON(){
+  try{
+    JSON.parse(input.value||'""');
+    setStatus(true,'✓ 有效的 JSON');
+    errorMsg.textContent='';
+  }catch(e){
+    setStatus(false,e.message);
+    const m=e.message.match(/position\s*(\d+)/);
+    if(m){
+      errorMsg.textContent='错误位置: 第 '+m[1]+' 个字符';
+      const pos=parseInt(m[1]);
+      if(pos<input.value.length){
+        const ctx=input.value.substring(Math.max(0,pos-20),Math.min(input.value.length,pos+20));
+        errorMsg.textContent+=' | 上下文: ...'+ctx+'...';
+      }
+    }
+  }
+}
+
+function setStatus(ok,msg){
+  statusDot.className='dot '+(ok?'ok':'err');
+  statusText.textContent=msg;
+  errorMsg.textContent=ok?'':msg;
+}
+
+function copyOutput(){
+  if(!output.value)return;
+  navigator.clipboard.writeText(output.value).then(()=>{
+    const orig=statusText.textContent;
+    statusText.textContent='已复制!';
+    setTimeout(()=>statusText.textContent=orig,1500);
+  });
+}
+
+function swapPanels(){
+  const tmp=input.value;
+  input.value=output.value;
+  output.value=tmp;
+  updateStats();
+}
+
+function clearAll(){
+  input.value='';
+  output.value='';
+  setStatus(true,'输出');
+  errorMsg.textContent='';
+  updateStats();
+}
+
+updateStats();
+</script>
+</body>
+</html>

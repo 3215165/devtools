@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Markdown 预览 - DevBox</title>
+<meta name="description" content="在线Markdown编辑器，实时预览。纯浏览器端渲染。">
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--border:#30363d;--text:#e6edf3;--text2:#8b949e;--accent:#58a6ff;--radius:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;gap:16px}
+header a{color:var(--accent);text-decoration:none;font-size:0.9rem}
+header h1{font-size:1.1rem;font-weight:600}
+.toolbar{display:flex;gap:8px;padding:8px 20px;border-bottom:1px solid var(--border)}
+.toolbar button{padding:6px 14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg2);color:var(--text);cursor:pointer;font-size:0.82rem;transition:all .15s}
+.toolbar button:hover{background:#1f2937;border-color:var(--accent)}
+.main{display:flex;flex:1;overflow:hidden}
+@media(max-width:768px){.main{flex-direction:column}}
+.panel{flex:1;display:flex;flex-direction:column;min-height:300px}
+.panel+.panel{border-left:1px solid var(--border)}
+@media(max-width:768px){.panel+.panel{border-left:none;border-top:1px solid var(--border)}}
+.panel-header{padding:6px 16px;font-size:0.8rem;color:var(--text2);border-bottom:1px solid var(--border);background:var(--bg2)}
+textarea{flex:1;background:transparent;border:none;color:var(--text);padding:16px;font-family:'Cascadia Code','Fira Code',monospace;font-size:0.85rem;resize:none;outline:none;line-height:1.6;tab-size:2}
+.preview{flex:1;padding:16px 24px;overflow-y:auto;line-height:1.7}
+.preview h1,.preview h2,.preview h3{margin:16px 0 8px;border-bottom:1px solid var(--border);padding-bottom:6px}
+.preview h1{font-size:1.6rem}.preview h2{font-size:1.3rem}.preview h3{font-size:1.1rem}
+.preview p{margin:8px 0}
+.preview code{background:var(--bg2);padding:2px 6px;border-radius:3px;font-size:0.85em;font-family:'Cascadia Code',monospace}
+.preview pre{background:var(--bg2);padding:16px;border-radius:var(--radius);overflow-x:auto;margin:8px 0;border:1px solid var(--border)}
+.preview pre code{background:none;padding:0}
+.preview ul,.preview ol{padding-left:24px;margin:8px 0}
+.preview blockquote{border-left:3px solid var(--accent);padding:4px 16px;margin:12px 0;color:var(--text2);background:var(--bg2);border-radius:0 var(--radius) var(--radius) 0}
+.preview table{border-collapse:collapse;margin:12px 0;width:100%}
+.preview th,.preview td{border:1px solid var(--border);padding:8px 12px;text-align:left}
+.preview th{background:var(--bg2)}
+.preview a{color:var(--accent)}
+.preview img{max-width:100%;border-radius:4px}
+.preview hr{border:none;border-top:1px solid var(--border);margin:16px 0}
+</style>
+</head>
+<body>
+<header><a href="../index.html">← DevBox</a><h1>Markdown 预览</h1></header>
+<div class="toolbar">
+  <button onclick="insertSample()">插入示例</button>
+  <button onclick="copyHtml()">复制 HTML</button>
+</div>
+<div class="main">
+  <div class="panel">
+    <div class="panel-header">Markdown 编辑</div>
+    <textarea id="editor" placeholder="在这里写 Markdown..."># 欢迎使用 Markdown 预览
+
+## 基本语法
+
+**粗体** *斜体* ~~删除线~~
+
+### 列表
+- 项目 1
+- 项目 2
+  - 子项目
+
+1. 第一步
+2. 第二步
+
+### 代码
+行内 `code` 和代码块:
+
+```javascript
+console.log("Hello, World!");
+```
+
+### 引用
+> 这是一段引用文字
+
+### 表格
+| 列1 | 列2 | 列3 |
+|-----|-----|-----|
+| A   | B   | C   |
+
+---
+
+[链接示例](https://example.com)</textarea>
+  </div>
+  <div class="panel">
+    <div class="panel-header">预览</div>
+    <div class="preview" id="preview"></div>
+  </div>
+</div>
+<script>
+const editor=document.getElementById('editor');
+const preview=document.getElementById('preview');
+
+function render(){
+  let html=editor.value;
+  // Code blocks
+  html=html.replace(/```(\w*)\n([\s\S]*?)```/g,'<pre><code>$2</code></pre>');
+  // Inline code
+  html=html.replace(/`([^`]+)`/g,'<code>$1</code>');
+  // Headers
+  html=html.replace(/^#### (.+)$/gm,'<h4>$1</h4>');
+  html=html.replace(/^### (.+)$/gm,'<h3>$1</h3>');
+  html=html.replace(/^## (.+)$/gm,'<h2>$1</h2>');
+  html=html.replace(/^# (.+)$/gm,'<h1>$1</h1>');
+  // Bold, italic, strikethrough
+  html=html.replace(/\*\*\*(.+?)\*\*\*/g,'<strong><em>$1</em></strong>');
+  html=html.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  html=html.replace(/\*(.+?)\*/g,'<em>$1</em>');
+  html=html.replace(/~~(.+?)~~/g,'<del>$1</del>');
+  // Images and links
+  html=html.replace(/!\[([^\]]*)\]\(([^)]+)\)/g,'<img src="$2" alt="$1">');
+  html=html.replace(/\[([^\]]*)\]\(([^)]+)\)/g,'<a href="$2">$1</a>');
+  // Blockquote
+  html=html.replace(/^&gt; (.+)$/gm,'<blockquote>$1</blockquote>');
+  // HR
+  html=html.replace(/^(---|\*\*\*)$/gm,'<hr>');
+  // Tables
+  html=html.replace(/^\|(.+)\|$/gm,function(m){
+    const cells=m.split('|').filter(c=>c.trim());
+    if(m.includes('---'))return'';
+    const tag=m.includes('---')?'th':'td';
+    return'<tr>'+cells.map(c=>'<'+tag+'>'+c.trim()+'</'+tag+'>').join('')+'</tr>';
+  });
+  html=html.replace(/(<tr>[\s\S]*?<\/tr>\n)(<tr>[\s\S]*?<\/tr>)/g,'<table>$1$2</table>');
+  // Unordered lists
+  html=html.replace(/^[\*\-\+]\s+(.+)$/gm,'<li>$1</li>');
+  html=html.replace(/((?:<li>.*<\/li>\n?)+)/g,'<ul>$1</ul>');
+  // Ordered lists
+  html=html.replace(/^\d+\.\s+(.+)$/gm,'<li>$1</li>');
+  // Paragraphs
+  html=html.replace(/\n\n+/g,'</p><p>');
+  html='<p>'+html+'</p>';
+  // Clean empty paragraphs
+  html=html.replace(/<p>\s*<\/p>/g,'');
+  html=html.replace(/<p>(<(?:h|ul|ol|table|blockquote|pre|hr)[\s\S]*?)<\/p>/g,'$1');
+
+  preview.innerHTML=html;
+}
+
+function insertSample(){
+  editor.value=`# 示例文档
+
+## 功能演示
+
+这是一个 **功能齐全** 的 Markdown 预览器。
+
+### 特性列表
+- 实时预览
+- 语法高亮
+- 表格支持
+- 完全在浏览器内运行
+
+> 数据不会上传到任何服务器
+
+\`\`\`python
+def hello():
+    print("Hello, DevBox!")
+\`\`\`
+
+| 平台 | 状态 |
+|------|------|
+| Web  | ✓    |
+| iOS  | ✓    |
+| Android | 开发中 |`;
+  render();
+}
+
+function copyHtml(){
+  navigator.clipboard.writeText(preview.innerHTML);
+}
+
+editor.addEventListener('input',render);
+render();
+</script>
+</body>
+</html>

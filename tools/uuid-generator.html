@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UUID 生成器 - DevBox</title>
+<meta name="description" content="在线UUID生成器，支持UUID v4，批量生成，纯浏览器端。">
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--border:#30363d;--text:#e6edf3;--text2:#8b949e;--accent:#58a6ff;--accent2:#3fb950;--radius:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',monospace;min-height:100vh;display:flex;flex-direction:column}
+header{border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;gap:16px}
+header a{color:var(--accent);text-decoration:none;font-size:0.9rem}
+header h1{font-size:1.1rem;font-weight:600}
+.main{max-width:640px;margin:0 auto;padding:32px 24px;width:100%}
+.current{background:var(--bg2);border:2px solid var(--border);border-radius:var(--radius);padding:20px 24px;margin-bottom:20px;display:flex;align-items:center;gap:12px}
+.current input{flex:1;background:transparent;border:none;color:var(--accent2);font-size:1.2rem;font-family:'Cascadia Code',monospace;outline:none}
+.current button{padding:10px 20px;border:1px solid var(--accent2);border-radius:var(--radius);background:transparent;color:var(--accent2);cursor:pointer;font-size:0.9rem;transition:all .15s;white-space:nowrap}
+.current button:hover{background:var(--accent2);color:#000}
+.options{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+.options label{font-size:0.85rem;color:var(--text2)}
+.options input[type=number]{width:70px;padding:8px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);text-align:center;font-size:0.9rem}
+.options select{padding:8px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:0.9rem}
+.btn{padding:10px 20px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg2);color:var(--text);cursor:pointer;font-size:0.9rem;transition:all .15s}
+.btn:hover{background:#1f2937;border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.batch-list{margin-top:16px}
+.batch-list textarea{width:100%;height:300px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);padding:16px;font-family:'Cascadia Code',monospace;font-size:0.85rem;resize:vertical;outline:none}
+</style>
+</head>
+<body>
+<header><a href="../index.html">← DevBox</a><h1>UUID 生成器</h1></header>
+<div class="main">
+  <div class="current"><input type="text" id="currentUuid" readonly><button onclick="copyOne()">📋 复制</button></div>
+  <div class="options">
+    <label>批量数量:</label><input type="number" id="batchCount" value="10" min="1" max="500">
+    <label>格式:</label>
+    <select id="uuidFormat">
+      <option value="standard">标准 (带连字符)</option>
+      <option value="nohyphen">无连字符</option>
+      <option value="uppercase">大写</option>
+      <option value="braces">花括号包裹</option>
+    </select>
+    <button onclick="generateBatch()" class="btn primary">批量生成</button>
+    <button onclick="copyBatch()" class="btn">复制全部</button>
+  </div>
+  <div class="batch-list"><textarea id="batchResult" readonly placeholder="点击"批量生成"按钮..."></textarea></div>
+</div>
+<script>
+function generateUUID(){
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{
+    const r=crypto.getRandomValues(new Uint8Array(1))[0]&15;
+    return(c==='x'?r:(r&3|8)).toString(16);
+  });
+}
+function formatUUID(uuid,format){
+  switch(format){
+    case 'nohyphen':return uuid.replace(/-/g,'');
+    case 'uppercase':return uuid.toUpperCase();
+    case 'braces':return '{'+uuid+'}';
+    default:return uuid;
+  }
+}
+function generateOne(){
+  const uuid=generateUUID();
+  const fmt=document.getElementById('uuidFormat').value;
+  document.getElementById('currentUuid').value=formatUUID(uuid,fmt);
+}
+function generateBatch(){
+  const count=parseInt(document.getElementById('batchCount').value)||10;
+  const fmt=document.getElementById('uuidFormat').value;
+  const uuids=[];
+  for(let i=0;i<count;i++)uuids.push(formatUUID(generateUUID(),fmt));
+  document.getElementById('batchResult').value=uuids.join('\n');
+}
+function copyOne(){
+  const val=document.getElementById('currentUuid').value;
+  if(val)navigator.clipboard.writeText(val);
+}
+function copyBatch(){
+  const val=document.getElementById('batchResult').value;
+  if(val)navigator.clipboard.writeText(val);
+}
+generateOne();
+</script>
+</body>
+</html>

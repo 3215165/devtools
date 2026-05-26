@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>图片压缩 - DevBox</title>
+<meta name="description" content="在线图片压缩工具，支持PNG、JPEG、WebP格式。纯浏览器端压缩，不上传数据。">
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--border:#30363d;--text:#e6edf3;--text2:#8b949e;--accent:#58a6ff;--accent2:#3fb950;--radius:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;gap:16px}
+header a{color:var(--accent);text-decoration:none;font-size:0.9rem}
+header h1{font-size:1.1rem;font-weight:600}
+.main{max-width:800px;margin:0 auto;padding:32px 24px;width:100%}
+.drop-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:48px 24px;text-align:center;cursor:pointer;transition:all .3s;margin-bottom:24px}
+.drop-zone:hover,.drop-zone.dragover{border-color:var(--accent);background:rgba(88,166,255,.05)}
+.drop-zone p{color:var(--text2);font-size:1.1rem}
+.drop-zone .icon{font-size:3rem;margin-bottom:12px;display:block}
+.preview-area{display:none;gap:20px}
+.preview-area.show{display:grid;grid-template-columns:1fr 1fr}
+@media(max-width:600px){.preview-area.show{grid-template-columns:1fr}}
+.preview-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center}
+.preview-card h3{margin-bottom:8px;font-size:0.9rem;color:var(--text2)}
+.preview-card img{max-width:100%;max-height:300px;border-radius:4px;margin-bottom:8px}
+.preview-card .size{font-size:0.85rem;color:var(--text2)}
+.controls{display:none;gap:12px;align-items:center;margin-bottom:20px;flex-wrap:wrap}
+.controls.show{display:flex}
+.controls label{font-size:0.85rem;color:var(--text2)}
+.controls input[type=range]{accent-color:var(--accent);flex:1;min-width:120px}
+.controls select{padding:8px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text)}
+.btn{padding:10px 20px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg2);color:var(--text);cursor:pointer;font-size:0.9rem;transition:all .15s}
+.btn:hover{background:#1f2937;border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.batch-list{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+.batch-item{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--border);padding:8px 12px;border-radius:var(--radius);font-size:0.85rem}
+.batch-item button{background:none;border:none;color:var(--danger);cursor:pointer;font-size:1rem}
+</style>
+</head>
+<body>
+<header>
+  <a href="../index.html">← DevBox</a>
+  <h1>图片压缩</h1>
+</header>
+<div class="main">
+  <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+    <span class="icon">📁</span>
+    <p>点击或拖拽图片到这里</p>
+    <p style="font-size:0.8rem;margin-top:8px">支持 PNG / JPEG / WebP</p>
+  </div>
+  <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" multiple style="display:none" onchange="handleFiles(this.files)">
+  <div class="controls" id="controls">
+    <label>质量:</label>
+    <input type="range" id="quality" min="10" max="100" value="80" oninput="document.getElementById('qVal').textContent=this.value+'%'">
+    <span id="qVal" style="font-size:0.85rem;min-width:45px">80%</span>
+    <label>格式:</label>
+    <select id="format" onchange="if(this.value==='original')document.getElementById('quality').value=80;updateQVal()">
+      <option value="original">保持原格式</option>
+      <option value="image/jpeg">JPEG</option>
+      <option value="image/png">PNG</option>
+      <option value="image/webp">WebP</option>
+    </select>
+    <button onclick="compressAll()" class="btn primary">压缩全部</button>
+    <button onclick="downloadAll()" class="btn">下载全部</button>
+  </div>
+  <div class="preview-area" id="previewArea"></div>
+  <div class="batch-list" id="batchList"></div>
+</div>
+<script>
+let files=[], results=[];
+
+function handleFiles(fileList){
+  files=[...fileList];
+  results=[];
+  document.getElementById('controls').classList.add('show');
+  renderPreviews();
+}
+
+function renderPreviews(){
+  const area=document.getElementById('previewArea');
+  area.innerHTML='';
+  area.classList.add('show');
+  files.forEach((file,i)=>{
+    const card=document.createElement('div');
+    card.className='preview-card';
+    card.innerHTML='<h3>'+file.name+'</h3><p class="size">原始: '+formatSize(file.size)+'</p><img id="preview-'+i+'" src="'+URL.createObjectURL(file)+'" alt="'+file.name+'"><p class="size" id="result-'+i+'" style="color:var(--accent2)"></p>';
+    area.appendChild(card);
+  });
+}
+
+function formatSize(bytes){
+  if(bytes<1024)return bytes+' B';
+  if(bytes<1048576)return (bytes/1024).toFixed(1)+' KB';
+  return (bytes/1048576).toFixed(2)+' MB';
+}
+
+async function compressAll(){
+  const quality=parseInt(document.getElementById('quality').value)/100;
+  const format=document.getElementById('format').value;
+  results=[];
+  for(let i=0;i<files.length;i++){
+    await compressOne(i,quality,format);
+  }
+}
+
+async function compressOne(index,quality,format){
+  const file=files[index];
+  const img=new Image();
+  const url=URL.createObjectURL(file);
+  return new Promise(resolve=>{
+    img.onload=function(){
+      const canvas=document.createElement('canvas');
+      canvas.width=img.width;canvas.height=img.height;
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(img,0,0);
+      const mime=format==='original'?file.type:format;
+      const ext=mime.split('/')[1];
+      canvas.toBlob(blob=>{
+        results[index]={blob,name:file.name.replace(/\.[^.]+$/, '')+'.'+ext,originalSize:file.size,compressedSize:blob.size};
+        document.getElementById('result-'+index).textContent='压缩后: '+formatSize(blob.size)+' ('+(100-blob.size/file.size*100).toFixed(1)+'% 减小)';
+        URL.revokeObjectURL(url);
+        resolve();
+      },mime,quality);
+    };
+    img.src=url;
+  });
+}
+
+function downloadAll(){
+  results.forEach((r,i)=>{
+    if(!r)return;
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(r.blob);
+    a.download=r.name;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),100);
+  });
+}
+
+function updateQVal(){
+  document.getElementById('qVal').textContent=document.getElementById('quality').value+'%';
+}
+
+const dropZone=document.getElementById('dropZone');
+dropZone.addEventListener('dragover',e=>{e.preventDefault();dropZone.classList.add('dragover')});
+dropZone.addEventListener('dragleave',()=>dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop',e=>{e.preventDefault();dropZone.classList.remove('dragover');handleFiles(e.dataTransfer.files)});
+</script>
+</body>
+</html>

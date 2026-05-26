@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevBox - 免费在线开发者工具</title>
+<meta name="description" content="免费在线开发者工具集：JSON格式化、图片压缩、Base64编解码、QR码生成、密码生成等。无需注册，完全免费。">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--bg2:#161b22;--border:#30363d;
+  --text:#e6edf3;--text2:#8b949e;--accent:#58a6ff;
+  --accent2:#3fb950;--danger:#f85149;--radius:8px;
+}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;line-height:1.6;min-height:100vh}
+a{color:var(--accent);text-decoration:none}
+header{border-bottom:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.logo{font-size:1.4rem;font-weight:700;letter-spacing:-0.5px}
+.logo span{color:var(--accent2)}
+.nav-links{display:flex;gap:20px;font-size:0.9rem}
+.nav-links a{color:var(--text2);transition:color .2s}
+.nav-links a:hover{color:var(--text)}
+.container{max-width:1200px;margin:0 auto;padding:32px 24px}
+.hero{text-align:center;padding:48px 0 32px}
+.hero h1{font-size:2.2rem;margin-bottom:12px}
+.hero p{color:var(--text2);font-size:1.1rem;max-width:600px;margin:0 auto 24px}
+.search-bar{max-width:480px;margin:0 auto;position:relative}
+.search-bar input{width:100%;padding:12px 16px 12px 40px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:1rem;outline:none;transition:border-color .2s}
+.search-bar input:focus{border-color:var(--accent)}
+.search-bar svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text2);width:18px;height:18px}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:8px}
+.tool-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;transition:border-color .2s,transform .15s;cursor:pointer}
+.tool-card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.tool-card h3{font-size:1rem;margin-bottom:6px}
+.tool-card p{font-size:0.85rem;color:var(--text2)}
+.tool-icon{font-size:1.5rem;margin-bottom:10px;display:block}
+.category{margin-bottom:32px}
+.category h2{font-size:1.15rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+footer{border-top:1px solid var(--border);padding:20px 24px;text-align:center;color:var(--text2);font-size:0.82rem;margin-top:48px}
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:0.7rem;font-weight:600;margin-left:6px}
+.badge-new{background:#1a3a2a;color:var(--accent2)}
+.badge-pro{background:#3d210b;color:#d29922}
+@media(max-width:640px){.hero h1{font-size:1.6rem}.tools-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Dev<span>Box</span></div>
+  <nav class="nav-links">
+    <a href="#tools">工具</a>
+    <a href="#about">关于</a>
+    <a href="https://www.buymeacoffee.com/devbox">☕ 支持我们</a>
+  </nav>
+</header>
+
+<div class="container">
+  <section class="hero">
+    <h1>免费在线开发者工具</h1>
+    <p>纯浏览器端运行，数据不上传服务器。JSON格式化、图片处理、编码转换，一应俱全。</p>
+    <div class="search-bar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" id="searchBox" placeholder="搜索工具...">
+    </div>
+  </section>
+
+  <div class="category" id="tools">
+    <h2>编码 & 格式</h2>
+    <div class="tools-grid" data-category="encode">
+      <a class="tool-card" href="tools/json-formatter.html">
+        <span class="tool-icon">{ }</span>
+        <h3>JSON 格式化 <span class="badge badge-new">热门</span></h3>
+        <p>格式化、压缩、验证 JSON 数据</p>
+      </a>
+      <a class="tool-card" href="tools/base64.html">
+        <span class="tool-icon">64</span>
+        <h3>Base64 编解码</h3>
+        <p>Base64 编码与解码转换</p>
+      </a>
+      <a class="tool-card" href="tools/url-encode.html">
+        <span class="tool-icon">%</span>
+        <h3>URL 编解码</h3>
+        <p>URL 编码与解码工具</p>
+      </a>
+      <a class="tool-card" href="tools/markdown-preview.html">
+        <span class="tool-icon">MD</span>
+        <h3>Markdown 预览</h3>
+        <p>实时 Markdown 编辑预览</p>
+      </a>
+    </div>
+  </div>
+
+  <div class="category">
+    <h2>图片 & 图形</h2>
+    <div class="tools-grid" data-category="image">
+      <a class="tool-card" href="tools/image-compress.html">
+        <span class="tool-icon">🖼</span>
+        <h3>图片压缩 <span class="badge badge-pro">PRO</span></h3>
+        <p>在线压缩 PNG/JPEG/WebP，减小文件体积</p>
+      </a>
+      <a class="tool-card" href="tools/qrcode-generator.html">
+        <span class="tool-icon">▣</span>
+        <h3>QR码生成器</h3>
+        <p>生成自定义二维码，支持Logo嵌入</p>
+      </a>
+      <a class="tool-card" href="tools/color-picker.html">
+        <span class="tool-icon">🎨</span>
+        <h3>颜色选择器</h3>
+        <p>拾色器、调色板、颜色格式转换</p>
+      </a>
+    </div>
+  </div>
+
+  <div class="category">
+    <h2>生成 & 安全</h2>
+    <div class="tools-grid" data-category="generate">
+      <a class="tool-card" href="tools/password-generator.html">
+        <span class="tool-icon">🔑</span>
+        <h3>密码生成器</h3>
+        <p>生成强密码，可自定义长度和字符</p>
+      </a>
+      <a class="tool-card" href="tools/uuid-generator.html">
+        <span class="tool-icon">UUID</span>
+        <h3>UUID 生成器</h3>
+        <p>生成 UUID v4，支持批量生成</p>
+      </a>
+      <a class="tool-card" href="tools/lorem-generator.html">
+        <span class="tool-icon">¶</span>
+        <h3>Lorem Ipsum 生成器</h3>
+        <p>生成占位文本，自定义段落和长度</p>
+      </a>
+    </div>
+  </div>
+</div>
+
+<footer id="about">
+  <p>DevBox — 所有工具均在浏览器本地运行，不会上传您的数据到任何服务器。</p>
+  <p style="margin-top:4px">觉得有用？<a href="https://www.buymeacoffee.com/devbox">请我们喝杯咖啡 ☕</a> | 反馈: devbox.tools@proton.me</p>
+</footer>
+
+<script>
+const searchBox=document.getElementById('searchBox');
+searchBox.addEventListener('input',function(){
+  const q=this.value.toLowerCase();
+  document.querySelectorAll('.tool-card').forEach(card=>{
+    const text=(card.querySelector('h3').textContent+' '+card.querySelector('p').textContent).toLowerCase();
+    card.style.display=text.includes(q)?'':'none';
+  });
+  document.querySelectorAll('.category').forEach(cat=>{
+    const visible=cat.querySelectorAll('.tool-card[style*="display:"]').length!==cat.querySelectorAll('.tool-card').length;
+    cat.style.display=visible?'':'none';
+  });
+});
+</script>
+</body>
+</html>
